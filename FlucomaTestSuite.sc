@@ -2,11 +2,11 @@ FlucomaTestSuite {
 	classvar <serverSampleRate = 44100;
 	classvar <serverStartingPort = 5000;
 	classvar <classCounter = 0;
-	classvar <parallelMethods = 5;
+	classvar <parallelMethods = 12;
 	classvar <running = false;
 	classvar <averageRuns = 4;
 
-	classvar <>outToTxtFile = true;
+	classvar <>outToTxtFile = false;
 	classvar <>checkResultsMismatch = true;
 	classvar <useLocalServer = false;
 

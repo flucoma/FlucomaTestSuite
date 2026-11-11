@@ -6,7 +6,7 @@ FluidUnitTest : UnitTest {
 	classvar <>serverIPAddr = "127.0.0.1";
 	classvar <>serverStartingPort = 5000;
 
-	classvar <>maxWaitTime = 60;
+	classvar <>maxWaitTime = 20;
 
 	//These are used in Slicers
 	classvar <oneImpulseArray, <impulsesArray, <sharpSineArray, <smoothSineArray;
