@@ -33,7 +33,7 @@ TestFluidBufNMFCross : FluidUnitTest {
 			^nil
 		});
 
-		FluidBufNMFCross.process(server,t,b,o,windowSize: 2048).wait;
+		FluidBufNMFCross.process(server,t,b,o,windowSize: 2048, seed: 1234).wait;
 
 		o.loadToFloatArray(action:{ | x |
 			var nmf_cross_array = x.as(Array);

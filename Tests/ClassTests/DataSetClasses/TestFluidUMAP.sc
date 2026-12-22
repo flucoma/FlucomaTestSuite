@@ -13,7 +13,7 @@ TestFluidUMAP : FluidUnitTest {
 		var normalized = FluidDataSet(server);
 		var standardizer  = FluidStandardize(server);
 		var normalizer = FluidNormalize(server, 0.05, 0.95);
-		var umap = FluidUMAP(server).numDimensions_(2).numNeighbours_(5).minDist_(0.2).iterations_(100).learnRate_(0.2);
+		var umap = FluidUMAP(server).numDimensions_(2).numNeighbours_(5).minDist_(0.2).iterations_(100).learnRate_(0.2).seed_(1234);
 		var colours = Dictionary.newFrom(colours_data);
 
 		var normalizedDict;
@@ -41,8 +41,19 @@ TestFluidUMAP : FluidUnitTest {
 
 		result[\normalizedDict_size] = TestResult(normalizedDict.size, 400);
 
-		//Results oscillate between [215 - 225, 170 - 180]
 		result[\normalizedDict_sum] = TestResultEquals(normalizedDict_sum, [ 175.0, 210.0 ], 15.0);
+
+		umap.seed_(1234.rand + 1235).fitTransform(standardized, reduced, action: {
+			normalizer.fitTransform(reduced, normalized, action: {
+				normalized.dump { | x |
+					var id = x["data"].keys.asArray.scramble[0];
+					result[\different_seeding] = TestResultDiffers(x["data"].at(id), normalizedDict.at(id));
+					condition.unhang;
+				};
+			});
+		});
+
+		condition.hang;
 
 		server.sync;
 		raw.free;

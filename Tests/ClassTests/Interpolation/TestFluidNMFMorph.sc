@@ -38,16 +38,16 @@ TestFluidNMFMorph : FluidUnitTest {
 			^nil
 		});
 
-		FluidBufNMF.process(server,src1,bases:src1Bases,activations:src1Activations,components:5, action:{condition.unhang});
+		FluidBufNMF.process(server,src1,bases:src1Bases,activations:src1Activations,components:5, seed: 1234, action:{condition.unhang});
 
 		condition.hang;
 
-		FluidBufNMF.process(server,src2,bases:src2Bases,activations:src2Activations, components:5, action:{condition.unhang});
+		FluidBufNMF.process(server,src2,bases:src2Bases,activations:src2Activations, components:5, seed: 1234, action:{condition.unhang});
 
 		condition.hang;
 
 		morph = {
-			FluidNMFMorph.ar(src1Bases.asUGenInput,src2Bases.asUGenInput,src2Activations.asUGenInput,1,0.5) * 80
+			FluidNMFMorph.ar(src1Bases.asUGenInput,src2Bases.asUGenInput,src2Activations.asUGenInput,1,0.5, seed: 1234) * 80
 		};
 
 		morph.loadToFloatArray(0.02, server, { | x |

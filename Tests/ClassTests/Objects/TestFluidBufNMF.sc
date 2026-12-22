@@ -33,7 +33,7 @@ TestFluidBufNMF : FluidUnitTest {
 		var hopSize = fftSize / 2;
 		var basesBuffer = Buffer.new(server);
 		var activationsBuffer = Buffer.new(server);
-		var ampTolerance = 0.00001;
+		var ampTolerance = 0.0000001;
 		var nmfArray, nullSum = true;
 
 		server.sync;
@@ -48,7 +48,8 @@ TestFluidBufNMF : FluidUnitTest {
 			components: components,
 			windowSize: fftSize,
 			fftSize: fftSize,
-			hopSize: hopSize
+			hopSize: hopSize,
+			seed: 1234
 		).wait;
 
 		result[\components] = TestResult(resultBuffer.numChannels, components);
@@ -93,7 +94,7 @@ TestFluidBufNMF : FluidUnitTest {
 
 		var startFrame = averageRunsCounter * 1000;
 		var numFrames = 5000;
-		var tolerance = 0.00001;
+		var tolerance = 0.0000001;
 
 		var basesBuffer, activationsBuffer;
 
@@ -132,7 +133,8 @@ TestFluidBufNMF : FluidUnitTest {
 			components: components,
 			windowSize: windowSize,
 			fftSize: fftSize,
-			hopSize: hopSize
+			hopSize: hopSize,
+			seed: 1234
 		).wait;
 
 		result[\components] = TestResult(resultBuffer.numChannels, components);
@@ -152,18 +154,53 @@ TestFluidBufNMF : FluidUnitTest {
 		resultBuffer.loadToFloatArray(action: { | resultArray |
 			result[\resynthSize] = TestResult(resultArray.size, expectedResynthArray.size);
 			result[\resynth] = TestResultEquals(resultArray, expectedResynthArray, tolerance);
+			result[\resynthAccum] = TestResultEquals((resultArray - expectedResynthArray).abs.sum, 0, tolerance);
 		});
 
 		//BASES
 		basesBuffer.loadToFloatArray(action: { | resultArray |
 			result[\basesSize] = TestResult(resultArray.size, expectedBasesArray.size);
 			result[\bases] = TestResultEquals(resultArray, expectedBasesArray, tolerance);
+			result[\basesAccum] = TestResultEquals((resultArray - expectedBasesArray).abs.sum, 0, tolerance);
 		});
 
 		//ACTIVATIONS
 		activationsBuffer.loadToFloatArray(action: { | resultArray |
 			result[\activationsSize] = TestResult(resultArray.size, expectedActivationsArray.size);
 			result[\activations] = TestResultEquals(resultArray, expectedActivationsArray, tolerance);
+			result[\activationsAccum] = TestResultEquals((resultArray - expectedActivationsArray).abs.sum, 0, tolerance);
+		});
+
+		// different seed, should be slightly different
+		FluidBufNMF.process(
+			server,
+			source: eurorackSynthBuffer,
+			startFrame: startFrame,
+			numFrames: numFrames,
+			resynth: resultBuffer,
+			resynthMode: 1,
+			bases: basesBuffer,
+			activations: activationsBuffer,
+			components: components,
+			windowSize: windowSize,
+			fftSize: fftSize,
+			hopSize: hopSize,
+			seed: 1234.rand + 1235
+		).wait;
+
+		//RESYNTH
+		resultBuffer.loadToFloatArray(action: { | resultArray |
+			result[\resynthSeed] = TestResultDiffers((resultArray - expectedResynthArray).abs.sum, 0, tolerance);
+		});
+
+		//BASES
+		basesBuffer.loadToFloatArray(action: { | resultArray |
+			result[\basesSeed] = TestResultDiffers((resultArray - expectedBasesArray).abs.sum, 0, tolerance);
+		});
+
+		//ACTIVATIONS
+		activationsBuffer.loadToFloatArray(action: { | resultArray |
+			result[\activationsSeed] = TestResultDiffers((resultArray - expectedActivationsArray).abs.sum, 0, tolerance);
 		});
 	}
 
@@ -175,7 +212,7 @@ TestFluidBufNMF : FluidUnitTest {
 		server.sync;
 
 		//Must be called before the .process
-		this.checkSpeed(30); //too long but we know the timing process does not work well yet
+		this.checkSpeed(10); //too long but we know the timing process does not work well yet
 
 		FluidBufNMF.process(
 			server,
@@ -187,7 +224,8 @@ TestFluidBufNMF : FluidUnitTest {
 			components: 5,
 			windowSize: 512,
 			fftSize: 1024,
-			hopSize: 256
+			hopSize: 256,
+			seed: 1234
 		).wait;
 
 		//basic sanity

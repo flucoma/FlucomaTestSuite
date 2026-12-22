@@ -39,3 +39,24 @@ TestResultEquals {
 		})
 	}
 }
+
+TestResultDiffers {
+	*new { | a, b, tolerance |
+		var condition = (a - b).abs > (tolerance ? (0));
+
+		if(condition.isSequenceableCollection, {
+			condition.do({ | entry, i |
+				if(entry.not, {
+					^("failure: compared arrays first similarity at index: " ++ i ++ ". Got " ++ a[i] ++ " but expected " ++ b[i] ++ " +/- " ++ tolerance);
+				});
+			});
+			^("success");
+		}, {
+			if(condition.not, {
+				^("failure: " ++ a ++ " is similar to " ++ b ++ " by +/- " ++ tolerance);
+			}, {
+				^("success");
+			});
+		});
+	}
+}

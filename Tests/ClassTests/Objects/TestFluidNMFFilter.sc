@@ -23,7 +23,7 @@ TestFluidNMFFilter : FluidUnitTest {
 	test_null_sum {
 		var loadToFloatArrayCondition = Condition();
 
-		var tolerance = 0.0001;
+		var tolerance = 0.000001;
 
 		var sine500Array, sine5000Array, sinesArray;
 		var sine500Func, sine5000Func, sinesFunc;
@@ -33,9 +33,9 @@ TestFluidNMFFilter : FluidUnitTest {
 
 		server.sync;
 
-		sine500Func  = {FluidNMFFilter.ar(SinOsc.ar(500), e, 2)};
-		sine5000Func = {FluidNMFFilter.ar(SinOsc.ar(5000), e, 2)};
-		sinesFunc    = {FluidNMFFilter.ar(SinOsc.ar([500, 5000]).sum, e, 2)};
+		sine500Func  = {FluidNMFFilter.ar(SinOsc.ar(500), e, 2, seed: 1234)};
+		sine5000Func = {FluidNMFFilter.ar(SinOsc.ar(5000), e, 2, seed: 1234)};
+		sinesFunc    = {FluidNMFFilter.ar(SinOsc.ar([500, 5000]).sum, e, 2, seed: 1234)};
 
 		sine500Func.loadToFloatArray(0.1, server, { | array |
 			sine500Array = array;
@@ -43,7 +43,6 @@ TestFluidNMFFilter : FluidUnitTest {
 		});
 
 		loadToFloatArrayCondition.hang;
-		server.sync;
 
 		result[\sine500] = TestResultEquals(sine500Array, expectedSine500Array, tolerance);
 
@@ -53,7 +52,6 @@ TestFluidNMFFilter : FluidUnitTest {
 		});
 
 		loadToFloatArrayCondition.hang;
-		server.sync;
 
 		result[\sine5000] = TestResultEquals(sine5000Array, expectedSine5000Array, tolerance);
 
@@ -63,8 +61,19 @@ TestFluidNMFFilter : FluidUnitTest {
 		});
 
 		loadToFloatArrayCondition.hang;
-		server.sync;
 
 		result[\sines] = TestResultEquals(sinesArray, expectedSinesArray, tolerance);
+
+		// different seeds should be slightly different - short range because the task is so simple it converges quickly
+		sinesFunc    = {FluidNMFFilter.ar(SinOsc.ar([500, 5000]).sum, e, 2, seed: 1234.rand + 1235, iterations: 1)};
+
+		server.sync;
+
+		sinesFunc.loadToFloatArray(0.1, server, { | array |
+			result[\differentSeed] = TestResultDiffers(sinesArray[1200..2000], array[1200..2000]);
+			loadToFloatArrayCondition.unhang;
+		});
+
+		loadToFloatArrayCondition.hang;
 	}
 }

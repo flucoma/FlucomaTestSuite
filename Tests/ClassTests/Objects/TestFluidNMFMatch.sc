@@ -23,8 +23,7 @@ TestFluidNMFMatch : FluidUnitTest {
 	test_null_sum {
 		var loadToFloatArrayCondition = Condition();
 
-		var tolerance = 0.05; //high because of the random seeding of the nmf process ?
-		var tolerance2 = 0.000001; //can be lower for the sum
+		var tolerance = 0.000001;
 
 		var sine500Array, sine5000Array, sinesArray;
 		var sine500Func, sine5000Func, sinesFunc;
@@ -34,9 +33,9 @@ TestFluidNMFMatch : FluidUnitTest {
 
 		server.sync;
 
-		sine500Func  = {FluidNMFMatch.kr(SinOsc.ar(500), e, 2)};
-		sine5000Func = {FluidNMFMatch.kr(SinOsc.ar(5000), e, 2)};
-		sinesFunc    = {FluidNMFMatch.kr(SinOsc.ar([500, 5000]).sum, e, 2)};
+		sine500Func  = {FluidNMFMatch.kr(SinOsc.ar(500), e, 2, seed: 1234)};
+		sine5000Func = {FluidNMFMatch.kr(SinOsc.ar(5000), e, 2, seed: 1234)};
+		sinesFunc    = {FluidNMFMatch.kr(SinOsc.ar([500, 5000]).sum, e, 2, seed: 1234)};
 
 		sine500Func.loadToFloatArray(0.1, server, { | array |
 			sine500Array = array;
@@ -44,7 +43,6 @@ TestFluidNMFMatch : FluidUnitTest {
 		});
 
 		loadToFloatArrayCondition.hang;
-		server.sync;
 
 		result[\sine500] = TestResultEquals(sine500Array, expectedSine500Array, tolerance);
 
@@ -54,7 +52,6 @@ TestFluidNMFMatch : FluidUnitTest {
 		});
 
 		loadToFloatArrayCondition.hang;
-		server.sync;
 
 		result[\sine5000] = TestResultEquals(sine5000Array, expectedSine5000Array, tolerance);
 
@@ -64,8 +61,18 @@ TestFluidNMFMatch : FluidUnitTest {
 		});
 
 		loadToFloatArrayCondition.hang;
+		result[\sines] = TestResultEquals(sinesArray, expectedSinesArray, tolerance);
+
+		// different seeds should be slightly different
+		sinesFunc    = {FluidNMFMatch.kr(SinOsc.ar([500, 5000]).sum, e, 2, seed: 1234.rand + 1235)};
+
 		server.sync;
 
-		result[\sines] = TestResultEquals(sinesArray, expectedSinesArray, tolerance2);
+		sinesFunc.loadToFloatArray(0.1, server, { | array |
+			result[\differentSeed] = TestResultDiffers((sinesArray - array).abs.sum, 0);
+			loadToFloatArrayCondition.unhang;
+		});
+
+		loadToFloatArrayCondition.hang;
 	}
 }

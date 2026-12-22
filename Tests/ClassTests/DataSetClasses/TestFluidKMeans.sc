@@ -13,7 +13,7 @@ TestFluidKMeans : FluidUnitTest {
 		var condition = Condition();
 		var dataSet = FluidDataSet(server);
 		var clusters = FluidLabelSet(server);
-		var kmeans = FluidKMeans(server);
+		var kmeans = FluidKMeans(server).seed_(1234);
 		var centroids = FluidDataSet(server);
 
 		var inbuf = Buffer.loadCollection(server,0.5.dup);
@@ -25,23 +25,20 @@ TestFluidKMeans : FluidUnitTest {
 
 		server.sync;
 
-		kmeans.fitPredict(dataSet, clusters, action: {|c|
-			var size_sorted = c.sort; //sort because seeding screws the order
-			result[\cluster0_size] = TestResult(size_sorted[0].asInteger, 24);
+		kmeans.fitPredict(dataSet, clusters, action: {|size_sorted|
+			result[\cluster0_size] = TestResult(size_sorted[0].asInteger, 38);
 			result[\cluster1_size] = TestResult(size_sorted[1].asInteger, 28);
 			result[\cluster2_size] = TestResult(size_sorted[2].asInteger, 38);
-			result[\cluster3_size] = TestResult(size_sorted[3].asInteger, 38);
+			result[\cluster3_size] = TestResult(size_sorted[3].asInteger, 24);
 			condition.unhang;
 		});
 
 		condition.hang;
 
-		kmeans.dump { | x |
-			var means_sorted = x["means"].sort({ | a, b | a[0] > b[0] });//sort because seeding screws the order
-
-			result[\cols] = TestResult(x["cols"].asInteger, 2);
-			result[\rows] = TestResult(x["rows"].asInteger, 4);
-			result[\means] = TestResultEquals(means_sorted, [ [ 0.50557697542176, -0.46780285342384 ], [ 0.46590930269756, 0.48694928284499 ], [ -0.45224895310928, 0.55111888801696 ], [ -0.52309581198746, -0.52779290468541 ] ], 0.0001);
+		kmeans.dump { | means_sorted |
+			result[\cols] = TestResult(means_sorted["cols"].asInteger, 2);
+			result[\rows] = TestResult(means_sorted["rows"].asInteger, 4);
+			result[\means] = TestResultEquals(means_sorted["means"], [[0.46590930269756, 0.48694928284499], [-0.45224895310928, 0.55111888801696], [0.50557697542176, -0.46780285342384], [-0.52309581198746, -0.52779290468541]], 0.0001);
 			condition.unhang;
 		};
 
@@ -70,6 +67,15 @@ TestFluidKMeans : FluidUnitTest {
 				result[\cluster_distance] = TestResult(y, [0.0, 1.0, 1.0, 2.0]);
 				condition.unhang
 			})
+		});
+
+		condition.hang;
+
+		kmeans.seed_(1234.rand + 1235).fitPredict(dataSet, clusters, action: {
+			kmeans.dump { | state |
+				result[\different_seeding] = TestResultDiffers(state["means"], [[0.46590930269756, 0.48694928284499], [-0.45224895310928, 0.55111888801696], [0.50557697542176, -0.46780285342384], [-0.52309581198746, -0.52779290468541]]);
+			condition.unhang;
+			};
 		});
 
 		condition.hang;

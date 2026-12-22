@@ -218,6 +218,7 @@
 					windowSize: windowSize,
 					fftSize: fftSize,
 					hopSize: hopSize,
+					seed: 1234
 				).wait;
 
 				c.loadToFloatArray(action: { arg array; resynthArray = array });
@@ -274,7 +275,7 @@
 
 			FluidBufCompose.process(server, b, destination: d).wait;
 			FluidBufCompose.process(server, c, destStartFrame: 44100, destination: d, destGain: 1).wait;
-			FluidBufNMF.process(server, d, bases: e, components: 2).wait;
+			FluidBufNMF.process(server, d, bases: e, components: 2, seed: 1234).wait;
 
 			server.sync;
 
@@ -284,7 +285,7 @@
 
 			/* FluidNMFFilter */
 
-			filter_first_sine_func = {FluidNMFFilter.ar(SinOsc.ar(500), e, 2)};
+			filter_first_sine_func = {FluidNMFFilter.ar(SinOsc.ar(500), e, 2, seed: 1234)};
 			filter_first_sine_func.loadToFloatArray(0.1, server, { | array |
 				filter_first_sine_array = array;
 				loadToFloatArrayCondition.unhang;
@@ -292,7 +293,7 @@
 
 			loadToFloatArrayCondition.hang;
 
-			filter_second_sine_func = {FluidNMFFilter.ar(SinOsc.ar(5000), e, 2)};
+			filter_second_sine_func = {FluidNMFFilter.ar(SinOsc.ar(5000), e, 2, seed: 1234)};
 			filter_second_sine_func.loadToFloatArray(0.1, server, { | array |
 				filter_second_sine_array = array;
 				loadToFloatArrayCondition.unhang;
@@ -300,7 +301,7 @@
 
 			loadToFloatArrayCondition.hang;
 
-			filter_both_sines_func = {FluidNMFFilter.ar(SinOsc.ar([500, 5000]).sum, e, 2)};
+			filter_both_sines_func = {FluidNMFFilter.ar(SinOsc.ar([500, 5000]).sum, e, 2, seed: 1234)};
 			filter_both_sines_func.loadToFloatArray(0.1, server, { | array |
 				filter_both_sines_array = array;
 				loadToFloatArrayCondition.unhang;
@@ -310,7 +311,7 @@
 
 			/* FluidNMFMatch */
 
-			match_first_sine_func = {FluidNMFMatch.kr(SinOsc.ar(500), e, 2)};
+			match_first_sine_func = {FluidNMFMatch.kr(SinOsc.ar(500), e, 2, seed: 1234)};
 			match_first_sine_func.loadToFloatArray(0.1, server, { | array |
 				match_first_sine_array = array;
 				loadToFloatArrayCondition.unhang;
@@ -318,7 +319,7 @@
 
 			loadToFloatArrayCondition.hang;
 
-			match_second_sine_func = {FluidNMFMatch.kr(SinOsc.ar(5000), e, 2)};
+			match_second_sine_func = {FluidNMFMatch.kr(SinOsc.ar(5000), e, 2, seed: 1234)};
 			match_second_sine_func.loadToFloatArray(0.1, server, { | array |
 				match_second_sine_array = array;
 				loadToFloatArrayCondition.unhang;
@@ -326,7 +327,7 @@
 
 			loadToFloatArrayCondition.hang;
 
-			match_both_sines_func = {FluidNMFMatch.kr(SinOsc.ar([500, 5000]).sum, e, 2)};
+			match_both_sines_func = {FluidNMFMatch.kr(SinOsc.ar([500, 5000]).sum, e, 2, seed: 1234)};
 			match_both_sines_func.loadToFloatArray(0.1, server, { | array |
 				match_both_sines_array = array;
 				loadToFloatArrayCondition.unhang;
@@ -413,7 +414,7 @@
 				var o = Buffer(server);
 				var nmf_cross_array;
 
-				FluidBufNMFCross.process(server,t,b,o,windowSize: 2048).wait;
+				FluidBufNMFCross.process(server,t,b,o,windowSize: 2048, seed: 1234).wait;
 
 				o.loadToFloatArray(action:{ | x | nmf_cross_array = x.as(Array) });
 
@@ -460,11 +461,11 @@
 
 				var morph;
 
-				FluidBufNMF.process(server,src1,bases:src1Bases,activations:src1Activations,components:5, action:{nmf_morph_condition.unhang});
+				FluidBufNMF.process(server,src1,bases:src1Bases,activations:src1Activations,components:5, seed: 1234, action:{nmf_morph_condition.unhang});
 
 				nmf_morph_condition.hang;
 
-				FluidBufNMF.process(server,src2,bases:src2Bases,activations:src2Activations, components:5, action:{nmf_morph_condition.unhang});
+				FluidBufNMF.process(server,src2,bases:src2Bases,activations:src2Activations, components:5, seed: 1234, action:{nmf_morph_condition.unhang});
 
 				nmf_morph_condition.hang;
 
@@ -515,7 +516,7 @@
 
 				server.sync;
 
-				FluidBufNMFSeed.process(server, b, bases, activations, coverage: 0.5).wait;
+				FluidBufNMFSeed.process(server, b, bases, activations, coverage: 0.5, seed: 1234).wait;
 
 				bases.loadToFloatArray(action: { | x |
 					var bases_array = x.as(Array);

@@ -1,5 +1,0 @@
-- How to test MLPRegressor? Being it a neural network, its results are varying.
-  Current solution is to add all the points that create the Sine chirp and expect a common sum
-  value.
-
-- UMAP: same problem issue as MLPRegressor.

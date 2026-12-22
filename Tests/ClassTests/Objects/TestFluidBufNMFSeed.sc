@@ -50,18 +50,34 @@ TestFluidBufNMFSeed : FluidUnitTest {
 			^nil
 		});
 
-		FluidBufNMFSeed.process(server, b, bases, activations, coverage: 0.5).wait;
+		FluidBufNMFSeed.process(server, b, bases, activations, coverage: 0.5, seed: 1234).wait;
 
 		bases.loadToFloatArray(action: { | x |
 			var bases_array = x.as(Array);
 			result[\bases_size] = TestResult(bases_array.size, expectedBases.size);
-			result[\bases] = TestResultEquals(bases_array, expectedBases, 0.0001);
+			result[\bases] = TestResultEquals(bases_array, expectedBases, 0.000001);
 		});
 
 		activations.loadToFloatArray(action: { | x |
 			var activations_array = x.as(Array);
 			result[\activatons_size] = TestResult(activations_array.size, expectedActivations.size);
-			result[\activations] = TestResultEquals(activations_array, expectedActivations, 0.0001);
+			result[\activations] = TestResultEquals(activations_array, expectedActivations, 0.000001);
+		});
+
+		server.sync;
+		// different seeds should be slightly different
+		FluidBufNMFSeed.process(server, b, bases, activations, coverage: 0.5, seed: 1234.rand + 1235).wait;
+
+		server.sync;
+
+		bases.loadToFloatArray(action: { | x |
+			var bases_array = x.as(Array);
+			result[\basesDifSeed] = TestResultDiffers(bases_array[(0..100)], expectedBases[(0..100)]);
+		});
+
+		activations.loadToFloatArray(action: { | x |
+			var activations_array = x.as(Array);
+			result[\activationsDifSeed] = TestResultDiffers(activations_array[(0..100)], expectedActivations[(0..100)]);
 		});
 	}
 }
